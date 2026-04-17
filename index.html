@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumen — Analytics that thinks ahead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0D0D0F;
+    --ink-muted: #6B6B72;
+    --ink-faint: #A8A8B0;
+    --surface: #FAFAF8;
+    --surface-2: #F2F2EE;
+    --surface-3: #E8E8E2;
+    --accent: #2563FF;
+    --accent-2: #7C3AED;
+    --accent-warm: #F97316;
+    --border: rgba(13,13,15,0.08);
+    --border-mid: rgba(13,13,15,0.14);
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --r: 10px;
+    --r-lg: 18px;
+    --r-xl: 28px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 60px;
+    height: 68px;
+    background: rgba(250,250,248,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--serif); font-size: 22px; letter-spacing: -0.3px; color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo-mark {
+    width: 30px; height: 30px;
+    background: var(--ink);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nav-logo-mark svg { width: 16px; height: 16px; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 14px; font-weight: 400; color: var(--ink-muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .btn-ghost {
+    font-family: var(--sans); font-size: 14px; font-weight: 500;
+    color: var(--ink); background: none; border: none;
+    cursor: pointer; padding: 8px 16px; border-radius: var(--r);
+    transition: background 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-ghost:hover { background: var(--surface-2); }
+
+  .btn-primary {
+    font-family: var(--sans); font-size: 14px; font-weight: 500;
+    color: #fff; background: var(--ink);
+    border: none; cursor: pointer;
+    padding: 9px 20px; border-radius: var(--r);
+    transition: opacity 0.2s, transform 0.15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 60px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 50% 30%, rgba(37,99,255,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 80% 60%, rgba(124,58,237,0.05) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.35;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 80%);
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border-mid);
+    border-radius: 100px; padding: 5px 14px 5px 8px;
+    font-size: 13px; color: var(--ink-muted); margin-bottom: 32px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.08); }
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(52px, 6vw, 88px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    color: var(--ink);
+    max-width: 880px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px; font-weight: 300; color: var(--ink-muted);
+    max-width: 520px; margin: 24px auto 0;
+    line-height: 1.7;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 44px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-cta {
+    font-family: var(--sans); font-size: 15px; font-weight: 500;
+    color: #fff; background: var(--ink);
+    border: none; cursor: pointer;
+    padding: 13px 28px; border-radius: var(--r);
+    transition: opacity 0.2s, transform 0.15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    letter-spacing: -0.2px;
+  }
+  .btn-cta:hover { opacity: 0.82; transform: translateY(-2px); }
+
+  .btn-outline {
+    font-family: var(--sans); font-size: 15px; font-weight: 400;
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--border-mid); cursor: pointer;
+    padding: 13px 28px; border-radius: var(--r);
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-outline:hover { background: var(--surface-2); transform: translateY(-2px); }
+
+  .hero-social-proof {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 56px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .avatars {
+    display: flex;
+  }
+  .avatars span {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--surface);
+    margin-left: -8px; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; font-weight: 500;
+    color: #fff;
+  }
+  .avatars span:first-child { margin-left: 0; }
+
+  .hero-proof-text { font-size: 13px; color: var(--ink-muted); }
+  .hero-proof-text strong { color: var(--ink); font-weight: 500; }
+
+  /* Dashboard mockup */
+  .hero-dashboard {
+    width: 100%; max-width: 1060px;
+    margin-top: 72px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .dashboard-frame {
+    background: #fff;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.04),
+      0 8px 24px rgba(0,0,0,0.06),
+      0 24px 64px rgba(0,0,0,0.06);
+  }
+
+  .dashboard-topbar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+  }
+
+  .dot-row { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #28C840; }
+
+  .topbar-tabs {
+    display: flex; gap: 2px; margin-left: 16px;
+  }
+  .topbar-tab {
+    font-size: 12px; padding: 5px 12px; border-radius: 6px;
+    cursor: pointer; color: var(--ink-muted);
+  }
+  .topbar-tab.active {
+    background: #fff; color: var(--ink); font-weight: 500;
+    border: 1px solid var(--border);
+  }
+
+  .dashboard-body {
+    display: grid; grid-template-columns: 220px 1fr;
+    min-height: 380px;
+  }
+
+  .dash-sidebar {
+    padding: 24px 16px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .dash-sidebar-label {
+    font-size: 10px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--ink-faint); margin-bottom: 8px;
+    padding: 0 8px;
+  }
+
+  .dash-sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; margin-bottom: 2px;
+    font-size: 13px; color: var(--ink-muted); cursor: pointer;
+    transition: background 0.15s;
+  }
+  .dash-sidebar-item:hover { background: var(--surface-2); }
+  .dash-sidebar-item.active {
+    background: var(--ink); color: #fff;
+  }
+  .dash-sidebar-item .icon {
+    width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0;
+  }
+  .dash-sidebar-item.active .icon { opacity: 1; }
+
+  .dash-main { padding: 24px 28px; }
+
+  .dash-kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 11px; color: var(--ink-faint); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 22px; font-weight: 500; color: var(--ink); font-family: var(--serif); letter-spacing: -0.5px; }
+  .kpi-change { font-size: 11px; color: #16a34a; margin-top: 4px; }
+  .kpi-change.down { color: #dc2626; }
+
+  .dash-charts-row {
+    display: grid; grid-template-columns: 1fr 0.55fr; gap: 12px;
+  }
+
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px;
+  }
+
+  .chart-title { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-bottom: 12px; }
+
+  .chart-area { height: 110px; position: relative; overflow: hidden; }
+
+  .chart-bars {
+    display: flex; align-items: flex-end; gap: 5px; height: 100%;
+  }
+  .bar {
+    flex: 1; border-radius: 3px 3px 0 0; min-height: 4px;
+    background: var(--surface-3); transition: background 0.2s;
+  }
+  .bar.hi { background: var(--accent); opacity: 0.8; }
+  .bar.mid { background: var(--accent); opacity: 0.5; }
+
+  .sparkline { width: 100%; height: 80px; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
+  .donut-legend { flex: 1; }
+  .donut-legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--ink-muted); margin-bottom: 6px;
+  }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── LOGOS ── */
+  .logos-section {
+    padding: 32px 60px 64px;
+    text-align: center;
+  }
+
+  .logos-label {
+    font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--ink-faint); margin-bottom: 24px;
+  }
+
+  .logos-row {
+    display: flex; align-items: center; justify-content: center; gap: 48px; flex-wrap: wrap;
+  }
+
+  .logo-item {
+    font-size: 15px; font-weight: 500; color: var(--surface-3);
+    letter-spacing: -0.3px;
+  }
+
+  /* ── FEATURES ── */
+  .features {
+    padding: 100px 60px;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .features-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(37,99,255,0.12) 0%, transparent 60%);
+  }
+
+  .section-label {
+    font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--accent); margin-bottom: 16px;
+  }
+
+  .section-label.light { color: rgba(37,99,255,0.7); }
+
+  .section-heading {
+    font-family: var(--serif);
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.1; letter-spacing: -1.5px;
+    color: #fff;
+    max-width: 520px;
+    margin-bottom: 64px;
+  }
+
+  .section-heading.dark { color: var(--ink); }
+
+  .section-heading em { font-style: italic; color: rgba(255,255,255,0.5); }
+  .section-heading.dark em { color: var(--ink-faint); }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: rgba(255,255,255,0.08);
+    border-radius: var(--r-lg); overflow: hidden;
+    position: relative; z-index: 1;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    padding: 36px 32px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .feature-card:hover { background: rgba(255,255,255,0.07); }
+
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+
+  .feature-icon.blue { background: rgba(37,99,255,0.2); }
+  .feature-icon.purple { background: rgba(124,58,237,0.2); }
+  .feature-icon.orange { background: rgba(249,115,22,0.2); }
+  .feature-icon.teal { background: rgba(20,184,166,0.2); }
+  .feature-icon.green { background: rgba(34,197,94,0.2); }
+  .feature-icon.pink { background: rgba(236,72,153,0.2); }
+
+  .feature-title {
+    font-size: 17px; font-weight: 500; color: #fff;
+    margin-bottom: 10px; letter-spacing: -0.3px;
+  }
+
+  .feature-desc {
+    font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--accent); padding: 4px 10px;
+    background: rgba(37,99,255,0.15); border-radius: 4px;
+  }
+
+  /* ── BENTO ── */
+  .bento {
+    padding: 100px 60px;
+    background: var(--surface);
+  }
+
+  .bento-head {
+    margin-bottom: 56px;
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .bento-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    padding: 32px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .bento-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.07);
+  }
+
+  .bento-card.wide { grid-column: span 7; }
+  .bento-card.narrow { grid-column: span 5; }
+  .bento-card.third { grid-column: span 4; }
+
+  .bento-card-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-faint); margin-bottom: 10px; }
+  .bento-card-title { font-family: var(--serif); font-size: 26px; letter-spacing: -0.5px; color: var(--ink); margin-bottom: 10px; line-height: 1.2; }
+  .bento-card-desc { font-size: 14px; color: var(--ink-muted); font-weight: 300; line-height: 1.7; }
+
+  .bento-visual {
+    margin-top: 24px; border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  /* AI Chat mockup */
+  .ai-chat { display: flex; flex-direction: column; gap: 10px; }
+
+  .chat-bubble {
+    max-width: 80%; padding: 10px 14px; border-radius: 14px;
+    font-size: 13px; line-height: 1.5;
+  }
+
+  .chat-bubble.user {
+    align-self: flex-end; background: var(--ink); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat-bubble.ai {
+    align-self: flex-start; background: var(--surface-2);
+    color: var(--ink); border-bottom-left-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .chat-bubble.ai strong { color: var(--accent); }
+
+  /* Mini chart */
+  .mini-metric-row { display: flex; gap: 10px; margin-top: 6px; }
+  .mini-metric {
+    flex: 1; background: var(--surface-2); border-radius: 8px;
+    padding: 12px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .mini-metric-val { font-size: 20px; font-weight: 500; font-family: var(--serif); color: var(--ink); }
+  .mini-metric-lbl { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+
+  /* Funnel */
+  .funnel { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .funnel-step { display: flex; align-items: center; gap: 12px; }
+  .funnel-bar-wrap { flex: 1; height: 28px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+  .funnel-bar-fill { height: 100%; border-radius: 6px; }
+  .funnel-label { font-size: 12px; color: var(--ink-muted); min-width: 80px; }
+  .funnel-pct { font-size: 12px; color: var(--ink); font-weight: 500; min-width: 36px; text-align: right; }
+
+  /* ── PRICING ── */
+  .pricing {
+    padding: 100px 60px;
+    background: var(--surface-2);
+  }
+
+  .pricing-head { text-align: center; margin-bottom: 56px; }
+
+  .pricing-toggle {
+    display: inline-flex; align-items: center;
+    background: var(--surface-3); border-radius: 100px;
+    padding: 4px; gap: 2px; margin-top: 20px;
+  }
+
+  .toggle-btn {
+    font-size: 13px; font-weight: 400; border: none; background: none;
+    padding: 7px 20px; border-radius: 100px; cursor: pointer;
+    color: var(--ink-muted); transition: all 0.2s; font-family: var(--sans);
+  }
+  .toggle-btn.active { background: #fff; color: var(--ink); font-weight: 500; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    max-width: 1000px; margin: 0 auto;
+  }
+
+  .price-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 36px 32px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  .price-card:hover { transform: translateY(-4px); }
+
+  .price-card.featured {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: scale(1.02);
+  }
+
+  .price-card.featured:hover { transform: scale(1.02) translateY(-4px); }
+
+  .price-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    padding: 4px 12px; border-radius: 100px; margin-bottom: 24px;
+    background: var(--surface-2); color: var(--ink-muted);
+  }
+
+  .price-card.featured .price-tag {
+    background: rgba(37,99,255,0.2); color: rgba(100,150,255,1);
+  }
+
+  .plan-name {
+    font-family: var(--serif); font-size: 28px; letter-spacing: -0.5px;
+    color: var(--ink); margin-bottom: 6px;
+  }
+
+  .price-card.featured .plan-name { color: #fff; }
+
+  .plan-desc { font-size: 14px; color: var(--ink-muted); margin-bottom: 28px; line-height: 1.6; }
+  .price-card.featured .plan-desc { color: rgba(255,255,255,0.45); }
+
+  .plan-price {
+    display: flex; align-items: baseline; gap: 4px; margin-bottom: 28px;
+  }
+
+  .price-amount { font-size: 44px; font-weight: 500; font-family: var(--serif); color: var(--ink); letter-spacing: -2px; }
+  .price-card.featured .price-amount { color: #fff; }
+
+  .price-period { font-size: 14px; color: var(--ink-faint); }
+  .price-card.featured .price-period { color: rgba(255,255,255,0.35); }
+
+  .price-currency { font-size: 20px; color: var(--ink-muted); font-weight: 400; }
+  .price-card.featured .price-currency { color: rgba(255,255,255,0.6); }
+
+  .price-divider {
+    height: 1px; background: var(--border); margin: 24px 0;
+  }
+
+  .price-card.featured .price-divider { background: rgba(255,255,255,0.1); }
+
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+
+  .price-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; color: var(--ink-muted);
+  }
+
+  .price-card.featured .price-features li { color: rgba(255,255,255,0.55); }
+
+  .check-icon {
+    width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(34,197,94,0.15); margin-top: 1px;
+  }
+
+  .price-card.featured .check-icon { background: rgba(34,197,94,0.2); }
+
+  .check-icon svg { width: 10px; height: 10px; }
+
+  .btn-plan {
+    display: block; text-align: center;
+    font-family: var(--sans); font-size: 14px; font-weight: 500;
+    padding: 13px; border-radius: var(--r);
+    text-decoration: none; transition: all 0.2s; cursor: pointer; border: none;
+  }
+
+  .btn-plan-outline {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--border-mid);
+  }
+  .btn-plan-outline:hover { background: var(--surface-2); }
+
+  .btn-plan-white {
+    background: #fff; color: var(--ink);
+  }
+  .btn-plan-white:hover { opacity: 0.9; }
+
+  /* ── FOOTER CTA ── */
+  .footer-cta {
+    padding: 100px 60px;
+    background: var(--ink);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .footer-cta-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(37,99,255,0.18) 0%, transparent 60%);
+  }
+
+  .footer-cta h2 {
+    font-family: var(--serif);
+    font-size: clamp(40px, 5vw, 72px);
+    letter-spacing: -2px; line-height: 1.05;
+    color: #fff; max-width: 700px; margin: 0 auto 24px;
+    position: relative; z-index: 1;
+  }
+
+  .footer-cta h2 em { font-style: italic; color: rgba(255,255,255,0.35); }
+
+  .footer-cta p {
+    font-size: 17px; color: rgba(255,255,255,0.45);
+    max-width: 420px; margin: 0 auto 44px;
+    position: relative; z-index: 1; font-weight: 300;
+  }
+
+  .footer-cta-actions {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 60px;
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: var(--serif); font-size: 18px; color: rgba(255,255,255,0.5);
+    text-decoration: none;
+  }
+
+  .footer-links {
+    display: flex; gap: 28px; list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 13px; color: rgba(255,255,255,0.3);
+    text-decoration: none; transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: rgba(255,255,255,0.7); }
+
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.2); }
+
+  /* Animations on scroll */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="3" fill="white"/>
+        <circle cx="8" cy="2.5" r="1.5" fill="white" opacity="0.4"/>
+        <circle cx="8" cy="13.5" r="1.5" fill="white" opacity="0.4"/>
+        <circle cx="2.5" cy="8" r="1.5" fill="white" opacity="0.4"/>
+        <circle cx="13.5" cy="8" r="1.5" fill="white" opacity="0.4"/>
+      </svg>
+    </div>
+    Lumen
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#bento">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#" class="btn-ghost">Sign in</a>
+    <a href="#" class="btn-primary">
+      Start free
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    New — AI-powered anomaly detection is live
+  </div>
+
+  <h1>Analytics that<br><em>thinks ahead</em></h1>
+
+  <p class="hero-sub">
+    Lumen turns your raw data into forward-looking insight — surfacing patterns, predicting churn, and explaining the "why" in plain language.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#" class="btn-cta">
+      Get started free
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2.5 7h9M7.5 2.5L12 7l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+    <a href="#" class="btn-outline">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M5.5 5.2l4 1.8-4 1.8V5.2z" fill="currentColor"/>
+      </svg>
+      Watch demo
+    </a>
+  </div>
+
+  <div class="hero-social-proof">
+    <div class="avatars">
+      <span style="background:#6366f1;">AK</span>
+      <span style="background:#0ea5e9;">RM</span>
+      <span style="background:#f97316;">JL</span>
+      <span style="background:#10b981;">ST</span>
+      <span style="background:#8b5cf6;">PD</span>
+    </div>
+    <p class="hero-proof-text"><strong>2,400+</strong> data teams trust Lumen</p>
+  </div>
+
+  <!-- Dashboard mockup -->
+  <div class="hero-dashboard">
+    <div class="dashboard-frame">
+      <div class="dashboard-topbar">
+        <div class="dot-row">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+        </div>
+        <div class="topbar-tabs">
+          <div class="topbar-tab active">Overview</div>
+          <div class="topbar-tab">Segments</div>
+          <div class="topbar-tab">Forecasts</div>
+          <div class="topbar-tab">Reports</div>
+        </div>
+      </div>
+      <div class="dashboard-body">
+        <div class="dash-sidebar">
+          <div class="dash-sidebar-label">Workspace</div>
+          <div class="dash-sidebar-item active">
+            <svg class="icon" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/>
+              <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.5"/>
+              <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.5"/>
+              <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.5"/>
+            </svg>
+            Dashboard
+          </div>
+          <div class="dash-sidebar-item">
+            <svg class="icon" viewBox="0 0 16 16" fill="none">
+              <path d="M2 12l4-4 3 3 5-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Analytics
+          </div>
+          <div class="dash-sidebar-item">
+            <svg class="icon" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 5v3l2 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            Forecasts
+          </div>
+          <div class="dash-sidebar-item">
+            <svg class="icon" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2C4.7 2 2 4.7 2 8s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 6v4M6 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            Alerts
+          </div>
+          <div style="margin-top: 20px;">
+            <div class="dash-sidebar-label">Data Sources</div>
+            <div class="dash-sidebar-item">
+              <svg class="icon" viewBox="0 0 16 16" fill="none">
+                <ellipse cx="8" cy="5" rx="5" ry="2.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M3 5v6c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V5" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              Postgres
+            </div>
+            <div class="dash-sidebar-item">
+              <svg class="icon" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="4" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              Stripe
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-main">
+          <div class="dash-kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">MRR</div>
+              <div class="kpi-value">$84.2k</div>
+              <div class="kpi-change">↑ 12.4% vs last month</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Users</div>
+              <div class="kpi-value">14,830</div>
+              <div class="kpi-change">↑ 8.1%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Churn Rate</div>
+              <div class="kpi-value">2.3%</div>
+              <div class="kpi-change down">↑ 0.4% risk flagged</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg. LTV</div>
+              <div class="kpi-value">$1,240</div>
+              <div class="kpi-change">↑ 5.6%</div>
+            </div>
+          </div>
+
+          <div class="dash-charts-row">
+            <div class="chart-card">
+              <div class="chart-title">Revenue over time — last 12 months</div>
+              <div class="chart-area">
+                <div class="chart-bars">
+                  <div class="bar" style="height:38%"></div>
+                  <div class="bar" style="height:45%"></div>
+                  <div class="bar" style="height:40%"></div>
+                  <div class="bar" style="height:55%"></div>
+                  <div class="bar mid" style="height:60%"></div>
+                  <div class="bar mid" style="height:58%"></div>
+                  <div class="bar mid" style="height:70%"></div>
+                  <div class="bar mid" style="height:65%"></div>
+                  <div class="bar hi" style="height:78%"></div>
+                  <div class="bar hi" style="height:82%"></div>
+                  <div class="bar hi" style="height:90%"></div>
+                  <div class="bar hi" style="height:100%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Traffic sources</div>
+              <div class="donut-wrap">
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="#e8e8e2" stroke-width="12"/>
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="#2563FF" stroke-width="12" stroke-dasharray="94 94" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="#7C3AED" stroke-width="12" stroke-dasharray="48 140" stroke-dashoffset="-94" transform="rotate(-90 40 40)"/>
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="#F97316" stroke-width="12" stroke-dasharray="30 158" stroke-dashoffset="-142" transform="rotate(-90 40 40)"/>
+                  <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="500" fill="#0D0D0F" font-family="DM Sans, sans-serif">100%</text>
+                </svg>
+                <div class="donut-legend">
+                  <div class="donut-legend-item"><div class="legend-dot" style="background:#2563FF"></div>Organic — 50%</div>
+                  <div class="donut-legend-item"><div class="legend-dot" style="background:#7C3AED"></div>Paid — 26%</div>
+                  <div class="donut-legend-item"><div class="legend-dot" style="background:#F97316"></div>Referral — 16%</div>
+                  <div class="donut-legend-item"><div class="legend-dot" style="background:#e8e8e2"></div>Other — 8%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos-section">
+  <p class="logos-label">Trusted by teams at</p>
+  <div class="logos-row">
+    <span class="logo-item" style="color:#c8c8c0;">Monzo</span>
+    <span class="logo-item" style="color:#c8c8c0;">Notion</span>
+    <span class="logo-item" style="color:#c8c8c0;">Vercel</span>
+    <span class="logo-item" style="color:#c8c8c0;">Linear</span>
+    <span class="logo-item" style="color:#c8c8c0;">Figma</span>
+    <span class="logo-item" style="color:#c8c8c0;">Railway</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-bg"></div>
+  <div class="section-label light">What Lumen does</div>
+  <h2 class="section-heading">Everything your data<br>team <em>actually needs</em></h2>
+
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-icon blue">🔍</div>
+      <div class="feature-title">AI Anomaly Detection</div>
+      <div class="feature-desc">Lumen watches your metrics 24/7 and pings you the moment something unexpected happens — before your users notice.</div>
+      <span class="feature-tag">Real-time</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple">🧠</div>
+      <div class="feature-title">Natural Language Queries</div>
+      <div class="feature-desc">Ask questions in plain English. "Why did signups drop last Tuesday?" and get a plain-language answer with supporting charts.</div>
+      <span class="feature-tag">Powered by Claude</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon orange">📈</div>
+      <div class="feature-title">Predictive Forecasts</div>
+      <div class="feature-desc">Forward-looking projections for MRR, churn, and user growth — with confidence intervals and scenario comparisons.</div>
+      <span class="feature-tag">ML-backed</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon teal">⚡</div>
+      <div class="feature-title">1-click Integrations</div>
+      <div class="feature-desc">Connect Postgres, Stripe, Segment, Hubspot, and 40+ more sources in minutes. No SQL required on your end.</div>
+      <span class="feature-tag">40+ sources</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon green">🎯</div>
+      <div class="feature-title">Cohort & Funnel Analysis</div>
+      <div class="feature-desc">Visualise where users drop off in your conversion funnel. Compare cohorts by acquisition channel, plan, or geography.</div>
+      <span class="feature-tag">Drag & drop</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon pink">📨</div>
+      <div class="feature-title">Automated Reports</div>
+      <div class="feature-desc">Schedule weekly digests to Slack or email. Customise templates per team — engineering, marketing, or exec-level.</div>
+      <span class="feature-tag">Schedulable</span>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO -->
+<section class="bento" id="bento">
+  <div class="bento-head reveal">
+    <div class="section-label">How it works</div>
+    <h2 class="section-heading dark">Your data, made<br>conversational</h2>
+  </div>
+
+  <div class="bento-grid">
+    <div class="bento-card wide reveal">
+      <div class="bento-card-label">Ask anything</div>
+      <div class="bento-card-title">Talk to your data like a colleague</div>
+      <div class="bento-card-desc">No dashboards to build, no SQL to write. Just ask what you want to know.</div>
+      <div class="bento-visual">
+        <div class="ai-chat">
+          <div class="chat-bubble user">Why did revenue dip on March 14th?</div>
+          <div class="chat-bubble ai">
+            On March 14th, revenue fell <strong>18% below the 7-day average</strong>. The likely cause: a 2-hour outage on your payment processor (Stripe) between 2–4pm UTC affected 340 checkout attempts. I've flagged this as a one-off, not a trend.
+          </div>
+          <div class="chat-bubble user">Which segments are most at risk of churning?</div>
+          <div class="chat-bubble ai">
+            Your <strong>Free → Pro upgrade cohort from Jan–Feb</strong> shows 3.2× higher churn signals. Low feature adoption and no team invites sent within 14 days of signup are the top predictors.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card narrow reveal" style="display:flex; flex-direction:column;">
+      <div class="bento-card-label">Live metrics</div>
+      <div class="bento-card-title">Always up to date</div>
+      <div class="bento-card-desc">Syncs every 60 seconds from all connected sources.</div>
+      <div class="bento-visual" style="margin-top: auto;">
+        <div class="mini-metric-row">
+          <div class="mini-metric">
+            <div class="mini-metric-val">$84k</div>
+            <div class="mini-metric-lbl">MRR</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-val">2.3%</div>
+            <div class="mini-metric-lbl">Churn</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-val">14.8k</div>
+            <div class="mini-metric-lbl">DAU</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card third reveal">
+      <div class="bento-card-label">Conversion</div>
+      <div class="bento-card-title">Funnel visibility</div>
+      <div class="bento-card-desc">See exactly where users drop off.</div>
+      <div class="funnel">
+        <div class="funnel-step">
+          <div class="funnel-label" style="font-size:11px; color: var(--ink-muted);">Visited</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar-fill" style="width:100%; background: #2563FF; opacity: 0.8;"></div></div>
+          <div class="funnel-pct">100%</div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-label" style="font-size:11px; color: var(--ink-muted);">Signed up</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar-fill" style="width:62%; background: #2563FF; opacity: 0.65;"></div></div>
+          <div class="funnel-pct">62%</div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-label" style="font-size:11px; color: var(--ink-muted);">Activated</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar-fill" style="width:38%; background: #7C3AED; opacity: 0.7;"></div></div>
+          <div class="funnel-pct">38%</div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-label" style="font-size:11px; color: var(--ink-muted);">Upgraded</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar-fill" style="width:14%; background: #F97316; opacity: 0.8;"></div></div>
+          <div class="funnel-pct">14%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card third reveal" style="background: var(--ink); border-color: var(--ink);">
+      <div class="bento-card-label" style="color: rgba(255,255,255,0.3);">Alerts</div>
+      <div class="bento-card-title" style="color: #fff;">Get notified instantly</div>
+      <div class="bento-card-desc" style="color: rgba(255,255,255,0.4);">Slack, email, or PagerDuty — the moment something breaks.</div>
+      <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; padding: 12px 14px;">
+          <div style="font-size: 12px; font-weight: 500; color: #f87171; margin-bottom: 3px;">⚠ Anomaly detected</div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.4);">Churn spiked 3× in Enterprise tier · 2 min ago</div>
+        </div>
+        <div style="background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.15); border-radius: 10px; padding: 12px 14px;">
+          <div style="font-size: 12px; font-weight: 500; color: #86efac; margin-bottom: 3px;">✓ Goal reached</div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.4);">MRR milestone $80k hit · Today 9:41am</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card third reveal">
+      <div class="bento-card-label">Integrations</div>
+      <div class="bento-card-title">Connect in minutes</div>
+      <div class="bento-card-desc">40+ out-of-the-box sources. Webhooks for the rest.</div>
+      <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px;">
+        <span style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-muted); font-weight: 500;">Stripe</span>
+        <span style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-muted); font-weight: 500;">Postgres</span>
+        <span style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-muted); font-weight: 500;">Segment</span>
+        <span style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-muted); font-weight: 500;">HubSpot</span>
+        <span style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-muted); font-weight: 500;">Intercom</span>
+        <span style="background: rgba(37,99,255,0.08); border: 1px solid rgba(37,99,255,0.15); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--accent); font-weight: 500;">+35 more →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-head reveal">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-heading dark" style="margin: 0 auto 0; max-width: none; text-align: center;">Simple, honest pricing</h2>
+    <div class="pricing-toggle">
+      <button class="toggle-btn active" id="monthly-btn" onclick="setAnnual(false)">Monthly</button>
+      <button class="toggle-btn" id="annual-btn" onclick="setAnnual(true)">Annual <span style="color:#16a34a; font-size: 11px; margin-left: 4px;">–20%</span></button>
+    </div>
+  </div>
+
+  <div class="pricing-grid reveal">
+    <!-- Starter -->
+    <div class="price-card">
+      <div class="price-tag">Starter</div>
+      <div class="plan-name">Starter</div>
+      <div class="plan-desc">For indie hackers and early-stage products getting their first insights.</div>
+      <div class="plan-price">
+        <span class="price-currency">$</span>
+        <span class="price-amount" id="price-starter">0</span>
+        <span class="price-period">/mo</span>
+      </div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Up to 1M events/month
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          3 data source connections
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          7-day data history
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Community support
+        </li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-outline">Get started free</a>
+    </div>
+
+    <!-- Pro (featured) -->
+    <div class="price-card featured">
+      <div class="price-tag">Most popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-desc">For growing SaaS teams that need AI-powered insight and real-time alerts.</div>
+      <div class="plan-price">
+        <span class="price-currency" style="color:rgba(255,255,255,0.6);">$</span>
+        <span class="price-amount" id="price-pro" style="color:#fff;">79</span>
+        <span class="price-period" style="color:rgba(255,255,255,0.35);">/mo</span>
+      </div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Up to 50M events/month
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Unlimited source connections
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          AI natural language queries
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Anomaly detection & alerts
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          1-year data history
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Priority email support
+        </li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-white">Start 14-day trial</a>
+    </div>
+
+    <!-- Enterprise -->
+    <div class="price-card">
+      <div class="price-tag">Enterprise</div>
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-desc">For large data teams needing custom limits, SSO, and SLA guarantees.</div>
+      <div class="plan-price">
+        <span class="price-amount" style="font-size: 32px; letter-spacing: -1px;">Custom</span>
+      </div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Unlimited events
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          SSO / SAML 2.0
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Custom data retention
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Dedicated support & CSM
+        </li>
+        <li>
+          <span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          99.9% uptime SLA
+        </li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-outline">Contact sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER CTA -->
+<section class="footer-cta">
+  <div class="footer-cta-bg"></div>
+  <h2>Your data has been<br>waiting to <em>speak</em></h2>
+  <p>Start for free. No credit card. Set up in under 5 minutes.</p>
+  <div class="footer-cta-actions">
+    <a href="#" class="btn-cta" style="background: #fff; color: var(--ink);">
+      Get started free
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2.5 7h9M7.5 2.5L12 7l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+    <a href="#" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);">Schedule a demo</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Lumen</a>
+  <ul class="footer-links">
+    <li><a href="#">Product</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+  </ul>
+  <span class="footer-copy">© 2025 Lumen Analytics, Inc.</span>
+</footer>
+
+<script>
+const annual = { starter: 0, pro: 63 };
+const monthly = { starter: 0, pro: 79 };
+let isAnnual = false;
+
+function setAnnual(v) {
+  isAnnual = v;
+  document.getElementById('monthly-btn').className = 'toggle-btn' + (v ? '' : ' active');
+  document.getElementById('annual-btn').className = 'toggle-btn' + (v ? ' active' : '');
+  document.getElementById('price-starter').textContent = isAnnual ? annual.starter : monthly.starter;
+  document.getElementById('price-pro').textContent = isAnnual ? annual.pro : monthly.pro;
+}
+
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+reveals.forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
